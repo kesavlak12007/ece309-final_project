@@ -7,24 +7,13 @@
 #include <utility>
 
 void SkillIndex::add(std::size_t doc_id, std::string_view text) {
-    const auto words = unique_tokens(text);
-    auto word = words.begin();
-    try {
-        for (; word != words.end(); ++word) {
-            postings_[*word].push_back(doc_id);
+    for (const std::string& word : unique_tokens(text)) {
+        auto posting = postings_.find(word);
+        if (posting == postings_.end()) {
+            postings_.emplace(word, std::vector<std::size_t>{doc_id});
+        } else if (posting->second.back() != doc_id) {
+            posting->second.push_back(doc_id);
         }
-    } catch (...) {
-        // An allocation failure must leave the index as it was before this document.
-        const auto incomplete = postings_.find(*word);
-        if (incomplete != postings_.end() && incomplete->second.empty()) {
-            postings_.erase(incomplete);
-        }
-        for (auto added = words.begin(); added != word; ++added) {
-            const auto posting = postings_.find(*added);
-            posting->second.pop_back();
-            if (posting->second.empty()) postings_.erase(posting);
-        }
-        throw;
     }
 }
 

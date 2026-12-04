@@ -8,10 +8,22 @@
 MemoryIndex::~MemoryIndex() { clear(); }
 
 bool MemoryIndex::insert(MemoryRecord rec) {
-    Node** link = find_link(rec.id);
-    if (*link != nullptr) return false;
+    Node* parent = nullptr;
+    Node* node = root_;
+    while (node != nullptr) {
+        if (rec.id == node->rec.id) return false;
+        parent = node;
+        node = rec.id < node->rec.id ? node->left : node->right;
+    }
 
-    *link = new Node{std::move(rec)};
+    Node* added = new Node{std::move(rec)};
+    if (parent == nullptr) {
+        root_ = added;
+    } else if (added->rec.id < parent->rec.id) {
+        parent->left = added;
+    } else {
+        parent->right = added;
+    }
     ++count_;
     return true;
 }
@@ -26,24 +38,36 @@ const MemoryRecord* MemoryIndex::find(std::uint64_t id) const {
 }
 
 bool MemoryIndex::remove(std::uint64_t id) {
-    Node** link = find_link(id);
-    Node* node = *link;
+    Node* parent = nullptr;
+    Node* node = root_;
+    while (node != nullptr && id != node->rec.id) {
+        parent = node;
+        node = id < node->rec.id ? node->left : node->right;
+    }
     if (node == nullptr) return false;
 
     if (node->left != nullptr && node->right != nullptr) {
-        Node** successor = &node->right;
-        while ((*successor)->left != nullptr) {
-            successor = &(*successor)->left;
+        Node* successor_parent = node;
+        Node* successor = node->right;
+        while (successor->left != nullptr) {
+            successor_parent = successor;
+            successor = successor->left;
         }
-        // Copy before changing the stored ID. The successor has no left
-        // child, so the same splice below also preserves its right child.
-        MemoryRecord replacement = (*successor)->rec;
+        // Copy the successor's record before changing the stored ID.
+        MemoryRecord replacement = successor->rec;
         node->rec = std::move(replacement);
-        link = successor;
-        node = *link;
+        parent = successor_parent;
+        node = successor;
     }
 
-    *link = node->left != nullptr ? node->left : node->right;
+    Node* child = node->left != nullptr ? node->left : node->right;
+    if (parent == nullptr) {
+        root_ = child;
+    } else if (parent->left == node) {
+        parent->left = child;
+    } else {
+        parent->right = child;
+    }
     delete node;
     --count_;
     return true;
@@ -63,15 +87,6 @@ void MemoryIndex::clear() {
     destroy(root_);
     root_ = nullptr;
     count_ = 0;
-}
-
-MemoryIndex::Node** MemoryIndex::find_link(std::uint64_t id) {
-    Node** link = &root_;
-    while (*link != nullptr && (*link)->rec.id != id) {
-        Node* node = *link;
-        link = id < node->rec.id ? &node->left : &node->right;
-    }
-    return link;
 }
 
 void MemoryIndex::destroy(Node* node) {

@@ -1,6 +1,6 @@
 # MiniHarness Design Log
 
-MiniHarness uses the supplied P2/P3 code with both reference flags off. AI generated the 23 additional tests, and helped interpret the specification, debug issues, set up and run tests, and write the documentation.
+MiniHarness uses the supplied P2/P3 code with both reference flags off. AI generated the graded implementations and 23 additional tests, and helped interpret the specification, debug issues, set up and run tests, and write the documentation.
 
 The measurements below come from a Debian 12 aarch64 guest in QEMU with GNU C++ 12.2.0, C++17, and CMake/CTest 3.25.1. The build type was unset, with warnings treated as errors and ASan and UBSan enabled. All four CTest groups passed.
 

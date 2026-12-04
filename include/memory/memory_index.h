@@ -63,8 +63,6 @@ private:
         Node*        right = nullptr;
     };
 
-    // The root or child link that points to this ID or its empty slot.
-    Node** find_link(std::uint64_t id);
     static void destroy(Node* node);
     static std::size_t height_of(const Node* node);
     static void in_order(const Node* node, const std::function<void(const MemoryRecord&)>& fn);
