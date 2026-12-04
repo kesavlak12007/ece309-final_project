@@ -1,8 +1,8 @@
 # MiniHarness Design Log
 
-MiniHarness uses eight P2/P3 files from the supplied completed P3 archive. Both reference flags were OFF. AI generated the graded implementations and 23 added tests and assisted with documentation, explanations and verification. The original examples and harness infrastructure come from the starter. Independent student authorship and compliance with the course’s restricted-AI rules require separate evidence.
+MiniHarness uses the supplied P2/P3 code with both reference flags off. AI generated the graded implementations and 23 additional tests, and helped interpret the specification, debug issues, set up and run tests, and write the documentation.
 
-The independent A6 run used Debian 12 aarch64 in QEMU, GNU C++ 12.2.0, C++17, CMake/CTest 3.25.1, an unset build type, warnings as errors, ASan and UBSan. All four CTest groups passed.
+The measurements below come from a Debian 12 aarch64 guest in QEMU with GNU C++ 12.2.0, C++17, and CMake/CTest 3.25.1. The build type was unset, with warnings treated as errors and ASan and UBSan enabled. All four CTest groups passed.
 
 ## 1. LRU cache
 
@@ -12,7 +12,7 @@ On a full-cache insertion, `unique_ptr` guards the new node before eviction. The
 
 ## 2. Heap and `top_k`
 
-The array represents a complete binary tree whose children rank at least as high as their parents. The root is the worst retained candidate. After the heap fills, better items replace it through logarithmic pop and push operations. Selection takes O(n log k) for k at least two, plus bounded extraction and reversal. The scan is linear at k equal to one and returns immediately at zero. Full sorting takes O(n log n), which selection approaches as k approaches n. For 100,000 integers at seed 309 and k equal to ten, A6 measured 8.51446 ms for selection and 71.406 ms for sorting. The largest-ten vectors agreed exactly.
+The array represents a complete binary tree whose children rank at least as high as their parents. The root is the worst retained candidate. After the heap fills, better items replace it through logarithmic pop and push operations. Selection takes O(n log k) for k at least two, plus bounded extraction and reversal. The scan is linear at k equal to one and returns immediately at zero. Full sorting takes O(n log n), which selection approaches as k approaches n. For 100,000 integers at seed 309 and k equal to ten, selection took 8.51446 ms and sorting took 71.406 ms. The two methods returned the same ten values in the same order.
 
 ## 3. BST height
 

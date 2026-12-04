@@ -1,8 +1,8 @@
-# ECE 309 · Final Project — Skills, Memory, and Command Policy
+# MiniHarness
 
-MiniHarness is a scripted conversational harness with tool calls, persistent memory, simulated command policies, and dependency-ordered skills. Its context selector trims the messages sent to the model while preserving the complete conversation for saving.
+MiniHarness is a C++17 command-line harness for scripted conversations. It runs tools, saves facts across sessions, and loads skills in dependency order. Command requests go through permission checks and return simulated results. The harness can trim the context sent to the model while keeping the full transcript.
 
-**Provenance.** AI generated the graded final-project implementations and 23 additional tests using the supplied starter and imported P2/P3 work. AI also assisted with this README and the [design log](docs/design-log-final.md), which describes the implementation and measured results. The [project specification](Final_spec.md) gives the original contracts.
+See the [project specification](Final_spec.md) for the requirements and the [design log](docs/design-log-final.md) for design choices, measurements, and tool use.
 
 ## Build and test on Linux or WSL2
 
@@ -16,7 +16,7 @@ cmake --build "$build_dir" -j
 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir "$build_dir" --output-on-failure -V
 ```
 
-CTest runs `test_p2`, `test_loop`, `test_final`, and the original end-to-end suite against `miniharness`. The independent Linux run passed 14 P2 tests, 9 P3 tests, 31 final tests, and 11 end-to-end sessions.
+CTest runs `test_p2`, `test_loop`, `test_final`, and the end-to-end suite. The Linux verification passed 14 P2 tests, 9 P3 tests, 31 final tests, and 11 end-to-end sessions.
 
 ## Run the demos
 
@@ -49,13 +49,12 @@ The fixtures supply the scripted user input, including `y` and `n` for the polic
 
 ## Source map
 
-| Component | Files and provenance |
+| Component | Files |
 |---|---|
-| Heap and LRU | AI implementations in `include/util/min_heap.h` and `include/util/lru_cache.h`. |
-| Memory and context | AI changes in `include/memory/memory_index.h`, `src/memory/memory_index.cpp`, and `src/memory/context_builder.cpp`. |
-| Command policies | AI implementations in `src/policy/policies.cpp` and `src/policy/policy_chain.cpp`. |
-| Skills | AI implementations in `src/skills/dep_graph.cpp` and `src/skills/skill_index.cpp`. |
-| Final tests | `tests/final/test_final.cpp` contains eight starter examples and 23 AI-authored additions. |
-| Imported P2/P3 | `include/core/conversation.h`, `include/core/sentinel_scanner.h`, `src/core/conversation.cpp`, `src/core/sentinel_scanner.cpp`, `include/tools/tool_registry.h`, `src/tools/tool_registry.cpp`, `src/tools/workspace.cpp`, and `src/tools/calculator_eval.cpp`. |
+| Heap and LRU cache | `include/util/min_heap.h`, `include/util/lru_cache.h` |
+| Memory and context | `include/memory/memory_index.h`, `src/memory/memory_index.cpp`, `src/memory/context_builder.cpp` |
+| Command policies | `src/policy/policies.cpp`, `src/policy/policy_chain.cpp` |
+| Skill dependency graph and search | `src/skills/dep_graph.cpp`, `src/skills/skill_index.cpp` |
+| Final tests | `tests/final/test_final.cpp` |
 
-The eight imported files are already present from the supplied completed P3 archive, which also carries the P2 work. The normal build uses these files with both reference flags OFF. `src/core/README.md` and `src/tools/README.md` preserve the starter’s historical import instructions. The other infrastructure, original test fixtures, and instructor reference files come from the starter.
+The conversation, sentinel scanner, tool registry, workspace, and calculator code come from the supplied completed P3 archive, which includes the P2 work. The build above uses that code with both reference flags off.
